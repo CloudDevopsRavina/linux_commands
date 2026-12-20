@@ -1,10 +1,10 @@
-🚀 LINUX BOOT PROCESS – COMPLETE DEVOPS NOTES
+***🚀 LINUX BOOT PROCESS – COMPLETE DEVOPS NOTES**
 
-Level: DevOps Engineer (5+ Years Experience)
+***Level***: DevOps Engineer (5+ Years Experience)
 
-Topics: Linux Boot Process | BIOS | UEFI | GRUB | Kernel | initramfs | systemd | AWS EC2 | AMI
+***Topics***: Linux Boot Process | BIOS | UEFI | GRUB | Kernel | initramfs | systemd | AWS EC2 | AMI
 
-📚 TABLE OF CONTENTS
+***📚 TABLE OF CONTENTS***
 What is Booting?
 How Does a Computer Boot?
 Linux Boot Process
@@ -17,7 +17,7 @@ AWS AMI Boot Mode
 DevOps Troubleshooting
 Interview Questions
 Key Takeaways
-1. WHAT IS BOOTING?
+***1. WHAT IS BOOTING?***
 
 Booting is the process of starting a computer or server and loading its operating system into RAM (Random Access Memory) so that it becomes ready to use.
 
