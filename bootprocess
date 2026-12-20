@@ -1,0 +1,240 @@
+Linux Boot Process – DevOps Engineer Notes
+1. What is Booting?
+
+Booting is the process of starting a computer or server and loading its operating system (Linux/Windows) into memory.
+
+Example: When we press the Power ON button on a laptop, the machine initializes hardware, finds the operating system, loads it and displays the login screen.
+
+In AWS EC2, the same process happens virtually when an instance starts.
+
+2. Linux Boot Process – Step by Step
+Step 1: Power ON
+The machine receives power.
+CPU starts executing initial instructions.
+Motherboard and virtual hardware become available.
+Step 2: BIOS / UEFI
+
+BIOS or UEFI is firmware responsible for initializing hardware and finding a bootable device.
+
+Responsibilities:
+
+Initialize CPU and RAM.
+Perform hardware checks.
+Identify boot devices.
+Start the bootloader.
+Step 3: Bootloader (GRUB)
+
+GRUB stands for Grand Unified Bootloader.
+
+Responsibilities:
+
+Locate the Linux kernel.
+Load the kernel into memory.
+Pass kernel parameters.
+Start the kernel.
+Step 4: Linux Kernel
+
+The kernel is the core component of Linux.
+
+Responsibilities:
+
+Initialize CPU and memory management.
+Initialize hardware drivers.
+Manage processes.
+Manage system resources.
+Prepare the system to mount the root filesystem.
+Step 5: initramfs
+
+initramfs means Initial RAM Filesystem.
+
+Responsibilities:
+
+Provides a temporary filesystem during early boot.
+Loads necessary drivers.
+Helps locate and mount the actual root filesystem.
+Supports storage configurations such as LVM and encrypted disks.
+Step 6: systemd
+
+systemd is the initialization system in most modern Linux distributions.
+
+Responsibilities:
+
+Starts background services.
+Initializes networking.
+Starts required system processes.
+Manages service dependencies and startup targets.
+Step 7: Login Screen / SSH Access
+Linux finishes initialization.
+Services become available.
+Users can log in through a console or SSH, provided networking and SSH are configured correctly.
+
+Complete boot sequence:
+
+Power ON → BIOS/UEFI → GRUB → Kernel → initramfs → systemd → Login/SSH.
+
+3. BIOS vs UEFI
+
+BIOS and UEFI are two different firmware boot methods.
+
+BIOS (Basic Input/Output System)
+Traditional firmware.
+Commonly works with MBR partitioned disks.
+Uses the traditional BIOS boot process.
+Does not provide standard native Secure Boot support.
+UEFI (Unified Extensible Firmware Interface)
+Modern firmware interface.
+Commonly works with GPT partitioned disks.
+Uses an EFI System Partition (ESP).
+Supports Secure Boot.
+Loads EFI bootloader applications.
+Difference between BIOS and UEFI
+Feature	BIOS	UEFI
+Type	Traditional firmware	Modern firmware
+Partition scheme	Commonly MBR	Commonly GPT
+Bootloader	Traditional boot process	EFI bootloader
+EFI partition	Not required	Required for normal UEFI disk boot
+Secure Boot	No standard support	Supported
+
+Important: Changing the boot mode from BIOS to UEFI does not automatically convert MBR to GPT or install a UEFI-compatible bootloader.
+
+4. Important Linux Boot Components
+Component	Purpose
+BIOS	Traditional firmware
+UEFI	Modern firmware
+GRUB	Bootloader
+Kernel	Core of Linux
+initramfs	Temporary filesystem during early boot
+systemd	Service and system initialization manager
+SSH	Remote server access
+5. Important Linux Commands
+Check boot mode
+bash
+if [ -d /sys/firmware/efi ]; then
+    echo "UEFI mode"
+else
+    echo "Legacy BIOS mode"
+fi
+
+Check disks and partitions
+bash
+lsblk
+
+bash
+sudo fdisk -l
+
+Check filesystem types
+bash
+lsblk -f
+
+Check disk usage
+bash
+df -h
+
+Check GRUB configuration
+bash
+sudo cat /etc/default/grub
+
+Check current boot logs
+bash
+journalctl -b
+
+Check boot errors
+bash
+journalctl -b -p err
+
+Check kernel messages
+bash
+dmesg
+
+Check system startup time
+bash
+systemd-analyze
+
+Find services taking longer to start
+bash
+systemd-analyze blame
+
+6. AWS EC2 – How Booting Works
+
+When launching an EC2 instance:
+
+Select an AMI.
+AWS provisions the virtual machine.
+AWS attaches the root EBS volume.
+Virtual firmware starts.
+Firmware finds the bootloader.
+Bootloader loads the operating system kernel.
+Linux initializes and starts system services.
+Instance becomes available for use.
+Important AWS concepts
+AWS Component	Purpose
+AMI	Template containing OS and boot-related configuration
+EC2	Virtual server
+EBS	Persistent block storage
+Root Volume	Contains the operating system
+Instance Type	Defines virtual hardware resources
+Boot Mode	BIOS or UEFI firmware boot method
+EC2 Status Checks	Help identify infrastructure and instance-level problems
+7. AWS AMI Boot Mode – Default vs UEFI
+Default
+Inherits the source instance's boot mode.
+Does not force a different boot mode.
+Useful when creating an AMI that should preserve the source boot configuration.
+UEFI
+Explicitly configures the AMI for UEFI boot.
+The OS disk and bootloader must support UEFI.
+The target EC2 instance type must support the selected boot mode.
+
+Example:
+
+AMI	Boot Mode	Expected Behaviour
+AMI-1	Default	Inherits source boot mode
+AMI-2	UEFI	Uses UEFI boot configuration
+
+Note: Selecting UEFI alone does not convert an existing BIOS installation into a UEFI installation.
+
+8. Real-World DevOps Troubleshooting Scenarios
+Problem	What to investigate
+EC2 stuck during boot	System logs, kernel, bootloader
+SSH not working	SSH service, networking, security rules
+Root volume not mounting	Filesystem, UUID, initramfs
+Server enters emergency mode	/etc/fstab and filesystem
+Linux takes too long to start	systemd-analyze
+AMI fails to boot	Boot mode, bootloader, root disk
+Kernel update causes boot failure	GRUB, kernel and initramfs
+9. What a 5-Year DevOps Engineer Should Know
+Must Know
+Complete Linux boot process.
+BIOS vs UEFI.
+MBR vs GPT.
+GRUB bootloader.
+Linux kernel initialization.
+initramfs.
+systemd and service management.
+Linux disk partitioning and mounting.
+Linux boot troubleshooting.
+AWS AMI and EC2 boot configuration.
+Good to Know
+Secure Boot.
+Kernel parameters.
+GRUB recovery.
+initramfs regeneration.
+Linux emergency mode.
+EC2 Serial Console troubleshooting.
+10. Interview Questions
+What is the Linux boot process?
+What is the difference between BIOS and UEFI?
+What is GRUB?
+What is the Linux kernel?
+What is initramfs?
+What is systemd?
+What is the difference between MBR and GPT?
+What is an EFI System Partition?
+How do you check whether Linux booted in UEFI mode?
+What happens if GRUB gets corrupted?
+Why might an EC2 instance fail to boot after creating an AMI?
+What is the difference between EC2 instance state and EC2 status checks?
+
+Final takeaway:
+
+As a DevOps engineer, you should understand not just how to start a server, but also what happens internally during startup and how to troubleshoot failures at every stage.
